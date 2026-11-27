@@ -1,31 +1,51 @@
-# RSHAD AI — New prototype
+# RSHAD GEO 2.0 — نسخة أولية قابلة للاختبار
 
-This is a fresh front-end prototype for the redesigned RSHAD AI concept.
+تطبيق ويب تقدمي (PWA) خاص للاستخدام على الهاتف، يعرض خريطة عالمية تفاعلية ويتيح اختيار نقطة، وتحديد نصف قطر وعمق مستهدف، ثم البحث عن مشاهد Sentinel-1 وSentinel-2 في فهرس Copernicus Data Space.
 
-## Included
-- Language selection as the first screen (12 language choices).
-- Arabic and English interface translations; other language choices currently use English fallback and need full translation before public launch.
-- Welcome and intermediary/affiliate disclosure.
-- Weekly ($3), monthly ($9), and yearly ($79) plan selection.
-- Sham Cash payment identifier field prefilled with the identifier supplied by the project owner.
-- Demo-only payment notification form.
-- Member service categories and sample third-party directory entries.
+## التشغيل
 
-## Critical limitations — do not collect real payments with this prototype
-1. This is a static front-end only. It does not connect to Sham Cash, verify transfers, upload receipt images, create accounts, or enforce subscription expiry.
-2. The demo form opens the member area immediately after submission. This is deliberately only a visual prototype and is not secure payment activation.
-3. The payment identifier must be confirmed with Sham Cash and commercial-use/currency rules before real use.
-4. The directory entries are examples, not live rankings. No affiliate partnerships are claimed. Add affiliate links only after a real partner agreement, and disclose them.
-5. A production release needs a backend, secure admin tools, server-side payment verification, subscription records, privacy/terms pages, and localization review.
+1. فك ضغط الملف.
+2. ارفع محتويات المجلد إلى استضافة ويب تدعم HTTPS، أو شغّله محلياً عبر خادم HTTP بسيط.
+3. افتح `index.html` عبر Chrome. لا يُنصح بفتح الملف مباشرة عبر `file://` لأن الخرائط وService Worker وطلبات البيانات تحتاج بيئة HTTP/HTTPS.
+4. انقر على الخريطة لتحديد الموقع، أو أدخل خط العرض والطول.
+5. حدد نصف القطر والعمق المستهدف، ثم اضغط «بدء فحص توفر البيانات».
 
-## Test locally
-Open `index.html` in a modern browser. For best results, serve the folder using a static web server.
+## ما يعمل في هذه النسخة
 
-## Publish to GitHub Pages
-Upload the files in this folder to the repository root, keeping the filenames:
-- `index.html`
-- `style.css`
-- `app.js`
-- `manifest.webmanifest`
+- خريطة عالمية تفاعلية بخلفية صور Esri World Imagery.
+- اختيار الموقع بالنقر، أو إدخال الإحداثيات، أو طلب موقع الجهاز اختيارياً.
+- رسم دائرة بحث جغرافية بنصف قطر قابل للتعديل.
+- التحقق من قيم الإحداثيات ونصف القطر والعمق.
+- بحث فعلي في فهرس STAC العام لـ Copernicus عن سجلات Sentinel-1 GRD وSentinel-2 L2A ضمن آخر ثلاث سنوات، مع إظهار سجلات المشاهد المتاحة وروابطها عند توفرها.
+- عرض روابط المصادر الحرارية والمغناطيسية والجاذبية وبيانات الارتفاعات مع توضيح أن هذه الوحدات ليست تحليلاً آلياً منفذاً بعد.
+- واجهة عربية RTL قابلة للتثبيت كتطبيق PWA.
 
-Then enable GitHub Pages from the repository settings. This prototype does not replace the old project until you choose to publish it.
+## ما لا تدّعيه هذه النسخة
+
+- لا يوجد تصوير فضائي مباشر لباطن الأرض.
+- إدخال عمق 20 متراً لا يجعل القمر الصناعي يقيس حتى 20 متراً؛ العمق مجرد هدف للمقارنة والتخطيط.
+- البحث في فهرس Sentinel لا يعني أن التطبيق نفّذ تصنيفاً معدنياً أو كشف مغارة أو نفق.
+- لا يوجد في هذه النسخة تحليل حراري Landsat/ASTER أو معالجة رادارية متقدمة أو تحليل مغناطيسي/جاذبي أو استخراج تلقائي للأهداف.
+- لا يمكن من صور الأقمار الصناعية وحدها إثبات وجود ذهب أو كهف أو تجويف صغير على عمق 20 متراً.
+
+## مصادر البيانات
+
+- Copernicus Data Space Ecosystem: https://dataspace.copernicus.eu/
+- STAC API: https://stac.dataspace.copernicus.eu/v1/
+- USGS EarthExplorer (Landsat/ASTER): https://earthexplorer.usgs.gov/
+- VirES for Swarm: https://vires.services/
+- NASA PO.DAAC GRACE: https://podaac.jpl.nasa.gov/GRACE
+- Copernicus DEM: https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM.html
+
+## تدقيق الإصدار
+
+تم إجراء ثلاث مراجعات ساكنة على الشيفرة قبل التسليم:
+1. مراجعة تدفق تحديد النقطة والتحقق من الإحداثيات وتحديث الدائرة.
+2. مراجعة تكوين طلب STAC، ومعالجة أخطاء الشبكة، وإظهار نتائج المشاهد دون اختلاق نتائج تحليل.
+3. مراجعة ربط عناصر الواجهة، والتحقق من المدخلات، وسلامة الروابط الخارجية، وتسجيل PWA.
+
+كما تم فحص صياغة JavaScript باستخدام `node --check`. هذا لا يغني عن اختبار التشغيل الفعلي على الهاتف واتصال الشبكة وحالة خدمة Copernicus وقت الاستخدام.
+
+## ملاحظة الخرائط
+
+الخلفية الافتراضية صور Esri وليست Google Earth. التفاعل يشبه الخرائط التفاعلية (تكبير، تحريك، تحديد نقطة)، لكن لا يجوز استخدام بلاطات خرائط Google مباشرة دون ترخيص وواجهة Google Maps الرسمية.

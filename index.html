@@ -1,143 +1,74 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101827">
-  <meta name="description" content="RSHAD AI — discover and compare AI services.">
-  <title>RSHAD AI</title>
-  <link rel="stylesheet" href="style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101d2b">
+  <meta name="description" content="RSHAD GEO — منصة استكشاف وتحليل بيانات الأرض والأقمار الصناعية">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="style.css">
+  <title>RSHAD GEO</title>
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="RSHAD AI home"><span class="brand-mark">R</span><span>RSHAD <b>AI</b></span></a>
-      <button id="changeLanguage" class="lang-mini" type="button">🌐 <span id="currentLang">English</span></button>
-    </header>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">RG</span><div><strong>RSHAD GEO</strong><small>منصة الاستكشاف الجيولوجي</small></div></div>
+    <div class="top-actions"><span id="connectionStatus" class="status">● جاهز</span><button id="locateBtn" class="ghost" type="button">موقعي</button></div>
+  </header>
 
-    <main>
-      <section id="languageScreen" class="screen active">
-        <div class="hero compact">
-          <div class="eyebrow">YOUR AI DISCOVERY PLATFORM</div>
-          <h1>RSHAD <span>AI</span></h1>
-          <p id="languagePrompt">Choose your preferred language to continue.</p>
+  <main class="layout">
+    <section class="map-panel" aria-label="خريطة العالم">
+      <div id="map" role="application" aria-label="خريطة تفاعلية لاختيار موقع الفحص"></div>
+      <div class="map-hint">انقر على الخريطة لاختيار نقطة الفحص</div>
+      <div class="map-legend"><span><i class="dot"></i> مركز الفحص</span><span><i class="ring"></i> نطاق البحث</span></div>
+    </section>
+
+    <aside class="sidebar">
+      <section class="card">
+        <div class="section-title"><span>01</span><div><h2>تحديد الموقع</h2><p>اختر أي نقطة على خريطة العالم</p></div></div>
+        <div class="coord-grid">
+          <label>خط العرض<input id="latitude" type="number" step="any" placeholder="مثال: 34.7168833"></label>
+          <label>خط الطول<input id="longitude" type="number" step="any" placeholder="مثال: 36.3903194"></label>
         </div>
-        <div class="panel">
-          <div id="languageGrid" class="language-grid"></div>
-        </div>
+        <button id="goCoordsBtn" class="secondary full" type="button">الانتقال إلى الإحداثيات</button>
+        <div class="selected-readout" id="selectedReadout">لم يتم تحديد موقع بعد</div>
       </section>
 
-      <section id="welcomeScreen" class="screen">
-        <div class="hero">
-          <div class="eyebrow" data-i18n="eyebrow">DISCOVER. COMPARE. CREATE.</div>
-          <h1 data-i18n="welcomeTitle">Welcome to <span>RSHAD AI</span></h1>
-          <p data-i18n="welcomeText">Your guide to AI tools around the world.</p>
-        </div>
-        <div class="panel intro-panel">
-          <div class="icon-orb">✦</div>
-          <h2 data-i18n="howTitle">A smarter way to find AI services</h2>
-          <p data-i18n="disclaimer">RSHAD AI is an independent intermediary and recommendation platform. We help members discover and compare third-party AI services. The services are provided by their respective companies, not by RSHAD AI.</p>
-          <p class="small-note" data-i18n="affiliateNote">Some recommendations may include partner or referral links. We may earn a commission if you use them, at no extra cost to you. Partner status does not guarantee that a service is the best fit.</p>
-          <button id="toPlans" class="btn primary" data-i18n="continue">Continue</button>
-        </div>
+      <section class="card">
+        <div class="section-title"><span>02</span><div><h2>إعدادات نطاق الفحص</h2><p>حدد المساحة والعمق المستهدف</p></div></div>
+        <label class="field-label" for="radius">نصف قطر البحث</label>
+        <div class="inline-control"><input id="radius" type="number" min="10" max="100000" step="5" value="25"><span>متر</span></div>
+        <label class="field-label" for="depth">العمق المستهدف</label>
+        <div class="inline-control"><input id="depth" type="number" min="0" max="10000" step="1" value="20"><span>متر</span></div>
+        <p class="note">العمق هنا هدف للدراسة، وليس عمق اختراق مضموناً للقمر الصناعي. سيعرض التقرير حدود كل مصدر بوضوح.</p>
+        <button id="applyAreaBtn" class="secondary full" type="button">تحديث دائرة البحث</button>
       </section>
 
-      <section id="plansScreen" class="screen">
-        <div class="section-heading">
-          <div class="eyebrow" data-i18n="membership">MEMBERSHIP</div>
-          <h1 data-i18n="choosePlan">Choose your plan</h1>
-          <p data-i18n="planSub">Select the membership period that suits you.</p>
+      <section class="card">
+        <div class="section-title"><span>03</span><div><h2>طبقات وبيانات الاستشعار</h2><p>اختر الطبقات التي تريد عرضها أو فحص توفر بياناتها</p></div></div>
+        <div class="layer-list">
+          <label class="layer-row"><input type="checkbox" id="layerSatellite" checked><span><b>صورة فضائية مرئية</b><small>خلفية صور الأقمار الصناعية</small></span><em>عرض</em></label>
+          <label class="layer-row"><input type="checkbox" id="layerSentinel2" checked><span><b>Sentinel-2 متعدد الأطياف</b><small>الغطاء الأرضي ومؤشرات المعادن السطحية</small></span><em>فهرس</em></label>
+          <label class="layer-row"><input type="checkbox" id="layerSentinel1" checked><span><b>Sentinel-1 راداري</b><small>التركيب السطحي والتغيرات والرطوبة</small></span><em>فهرس</em></label>
+          <label class="layer-row"><input type="checkbox" id="layerThermal"><span><b>Landsat / ASTER حراري</b><small>يتطلب جلب منتجات حرارية مناسبة</small></span><em>مصدر</em></label>
+          <label class="layer-row"><input type="checkbox" id="layerMagnetic"><span><b>ESA Swarm مغناطيسي</b><small>قياسات المجال المغناطيسي الإقليمي</small></span><em>مصدر</em></label>
+          <label class="layer-row"><input type="checkbox" id="layerGravity"><span><b>GRACE جاذبية</b><small>تغيرات كتلية واسعة النطاق</small></span><em>مصدر</em></label>
+          <label class="layer-row"><input type="checkbox" id="layerDem"><span><b>Copernicus DEM</b><small>ارتفاعات وتضاريس سطح الأرض</small></span><em>مصدر</em></label>
         </div>
-        <div class="plans">
-          <article class="plan-card">
-            <div class="plan-name" data-i18n="weekly">Weekly</div>
-            <div class="price">$3<span data-i18n="perWeek"> / 7 days</span></div>
-            <p data-i18n="weeklyDesc">A short introduction to member recommendations.</p>
-            <button class="btn outline choose-plan" data-plan="weekly" data-i18n="select">Select plan</button>
-          </article>
-          <article class="plan-card featured">
-            <div class="popular" data-i18n="popular">POPULAR</div>
-            <div class="plan-name" data-i18n="monthly">Monthly</div>
-            <div class="price">$9<span data-i18n="perMonth"> / 30 days</span></div>
-            <p data-i18n="monthlyDesc">Explore recommendations throughout the month.</p>
-            <button class="btn primary choose-plan" data-plan="monthly" data-i18n="select">Select plan</button>
-          </article>
-          <article class="plan-card">
-            <div class="plan-name" data-i18n="yearly">Yearly</div>
-            <div class="price">$79<span data-i18n="perYear"> / 365 days</span></div>
-            <p data-i18n="yearlyDesc">Best value for regular AI tool discovery.</p>
-            <button class="btn outline choose-plan" data-plan="yearly" data-i18n="select">Select plan</button>
-          </article>
-        </div>
-        <p class="disclaimer-line" data-i18n="priceNote">Prices are displayed in USD. Confirm that your payment provider accepts the required currency before collecting payments.</p>
+        <button id="scanBtn" class="primary full" type="button">بدء فحص توفر البيانات</button>
+        <p class="note">سيبحث الإصدار الأول فعلياً في فهرس Copernicus عن مشاهد Sentinel-1 وSentinel-2. بقية الوحدات موضحة كمصادر، ولا تُعرض كأنها فُحصت تلقائياً.</p>
       </section>
 
-      <section id="paymentScreen" class="screen">
-        <div class="section-heading">
-          <div class="eyebrow" data-i18n="checkout">CHECKOUT</div>
-          <h1 data-i18n="completeMembership">Complete your membership</h1>
-          <p data-i18n="paymentIntro">Follow the instructions below, then submit your payment notification.</p>
-        </div>
-        <div class="panel payment-panel">
-          <div class="selected-plan">
-            <span data-i18n="selectedPlan">Selected plan</span>
-            <strong id="selectedPlanLabel">Monthly — $9</strong>
-          </div>
-          <div class="payment-box">
-            <div class="payment-label" data-i18n="shamCashId">Sham Cash payment identifier</div>
-            <div class="payment-id" dir="ltr" id="paymentIdentifier">53d2865bb42bf1a2c714a5239f7e2aad</div>
-            <button id="copyPaymentId" class="btn outline small-btn" data-i18n="copyId">Copy identifier</button>
-          </div>
-          <div class="warning-box"><strong data-i18n="demoNoticeTitle">Experimental payment flow</strong><p data-i18n="demoNotice">This prototype does not connect to Sham Cash or verify transfers. For testing only, submitting the form below opens the member area immediately. Do not use this flow to collect real payments until server-side payment verification is implemented.</p></div>
-          <form id="paymentForm">
-            <label for="payerReference" data-i18n="transferReference">Transfer reference (optional)</label>
-            <input id="payerReference" name="payerReference" maxlength="80" autocomplete="off" placeholder="e.g. transaction number">
-            <label for="paymentProof" data-i18n="proofLabel">Payment notification / receipt image (optional in demo)</label>
-            <input id="paymentProof" name="paymentProof" type="file" accept="image/*">
-            <button class="btn primary full" type="submit" data-i18n="submitNotice">Submit payment notification</button>
-          </form>
-          <button id="backToPlans" class="text-button" type="button" data-i18n="backPlans">Back to plans</button>
-        </div>
+      <section class="card results-card">
+        <div class="section-title"><span>04</span><div><h2>نتائج الفحص</h2><p>بيانات المشاهد المتاحة للموقع المحدد</p></div></div>
+        <div id="scanStatus" class="scan-status">بانتظار تحديد الموقع وبدء الفحص</div>
+        <div id="results" class="results"><div class="empty">ستظهر هنا تواريخ المشاهد ومصادرها وروابطها عند توفرها.</div></div>
       </section>
-
-      <section id="memberScreen" class="screen">
-        <div class="member-hero">
-          <div class="eyebrow" data-i18n="memberArea">MEMBER AREA</div>
-          <h1 data-i18n="memberWelcome">Welcome, member</h1>
-          <p data-i18n="memberPrompt">What would you like to do today?</p>
-          <div class="demo-badge" data-i18n="demoMembership">DEMO MEMBERSHIP — NOT PAYMENT VERIFIED</div>
-        </div>
-        <div class="section-heading left">
-          <h2 data-i18n="chooseService">Choose a service</h2>
-          <p data-i18n="serviceSub">Select what you want to achieve. We’ll suggest suitable tools.</p>
-        </div>
-        <div id="serviceGrid" class="service-grid">
-          <button class="service-card" data-service="images"><span>🖼️</span><b data-i18n="images">AI images</b><small data-i18n="imagesDesc">Generate and edit images</small></button>
-          <button class="service-card" data-service="video"><span>🎬</span><b data-i18n="video">AI video</b><small data-i18n="videoDesc">Create and edit videos</small></button>
-          <button class="service-card" data-service="audio"><span>🎙️</span><b data-i18n="audio">AI audio</b><small data-i18n="audioDesc">Voice, speech and sound</small></button>
-          <button class="service-card" data-service="writing"><span>✍️</span><b data-i18n="writing">Writing</b><small data-i18n="writingDesc">Text, ideas and marketing</small></button>
-          <button class="service-card" data-service="music"><span>🎵</span><b data-i18n="music">AI music</b><small data-i18n="musicDesc">Create music and songs</small></button>
-          <button class="service-card" data-service="coding"><span>💻</span><b data-i18n="coding">Coding</b><small data-i18n="codingDesc">Build and develop software</small></button>
-          <button class="service-card" data-service="translation"><span>🌐</span><b data-i18n="translation">Translation</b><small data-i18n="translationDesc">Translate text and media</small></button>
-          <button class="service-card" data-service="assistants"><span>🤖</span><b data-i18n="assistants">AI assistants</b><small data-i18n="assistantsDesc">Research and productivity</small></button>
-        </div>
-        <div id="recommendationPanel" class="panel recommendation-panel hidden">
-          <div class="recommendation-top">
-            <div><div class="eyebrow" data-i18n="recommendations">RECOMMENDATIONS</div><h2 id="recommendationTitle"></h2></div>
-            <button id="closeRecommendations" class="close-btn" aria-label="Close">×</button>
-          </div>
-          <p class="small-note" data-i18n="recommendationDisclaimer">These are sample directory entries for the prototype, not live rankings or verified endorsements. Partner links must be added only after a real agreement.</p>
-          <div id="recommendationList"></div>
-        </div>
-        <footer class="member-footer">
-          <button id="restartDemo" class="text-button" data-i18n="restart">Restart demo</button>
-          <span data-i18n="footerText">RSHAD AI is an independent discovery platform.</span>
-        </footer>
-      </section>
-    </main>
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  </div>
+      <footer>RSHAD GEO · إصدار تجريبي 2.0 · يحتاج اتصالاً بالإنترنت لجلب الخرائط والبيانات</footer>
+    </aside>
+  </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="app.js"></script>
 </body>
 </html>
